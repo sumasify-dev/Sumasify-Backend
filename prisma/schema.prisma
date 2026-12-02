@@ -268,19 +268,15 @@ model Vendor {
   contactPhone  String       @map("contact_phone")
   pickupAddress String?      @map("pickup_address")
   deliveryNotes String?      @map("delivery_notes")
-
-  // Vendor's delivery fee in NGN.
-  // Pickup orders always have a delivery fee of zero.
-  deliveryFeeAmount Decimal @default(0) @map("delivery_fee_amount") @db.Decimal(12, 2)
-
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
 
   user       User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   approvedBy User? @relation("VendorApprover", fields: [approvedById], references: [id])
 
-  products          Product[]
-  vendorOrderGroups VendorOrderGroup[]
+  products            Product[]
+  vendorOrderGroups   VendorOrderGroup[]
+  productImageUploads ProductImageUpload[]
 
   @@index([status, businessName])
   @@map("vendors")
@@ -361,6 +357,29 @@ model ProductImage {
 
   @@unique([productId, position])
   @@map("product_images")
+}
+
+// ============================================================
+// PRODUCT IMAGE UPLOAD
+// Temporarily stores verified image uploads before they are
+// associated with a product.
+// ============================================================
+
+model ProductImageUpload {
+  id          String   @id @default(uuid())
+  vendorId    String   @map("vendor_id")
+  storageKey  String   @unique @map("storage_key")
+  url         String
+  contentType String   @map("content_type")
+  width       Int
+  height      Int
+  bytes       Int
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId, createdAt])
+  @@map("product_image_uploads")
 }
 
 // ============================================================
