@@ -10,6 +10,7 @@ import vendorProfileRoutes from "../modules/vendors/vendor-profile.routes.js";
 import vendorProductRoutes from "../modules/vendors/vendor-product.routes.js";
 import vendorInventoryRoutes from "../modules/vendors/vendor-inventory.routes.js";
 
+import checkoutRoutes from "../modules/checkout/checkout.routes.js";
 
 const router = Router();
 
@@ -23,5 +24,6 @@ router.use(vendorApplicationRoutes);
 router.use(vendorProfileRoutes);
 router.use(vendorProductRoutes);
 router.use(vendorInventoryRoutes);
+router.use("/checkout", checkoutRoutes);
 
 export default router;
