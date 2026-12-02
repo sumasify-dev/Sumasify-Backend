@@ -9,6 +9,8 @@ import vendorApplicationRoutes from "../modules/vendor-applications/vendor-appli
 import vendorProfileRoutes from "../modules/vendors/vendor-profile.routes.js";
 import vendorProductRoutes from "../modules/vendors/vendor-product.routes.js";
 import vendorInventoryRoutes from "../modules/vendors/vendor-inventory.routes.js";
+import uploadRoutes from "../modules/uploads/upload.routes.js";
+import vendorOrderRoutes from "../modules/vendor-orders/vendor-order.routes.js";
 
 
 const router = Router();
@@ -23,5 +25,7 @@ router.use(vendorApplicationRoutes);
 router.use(vendorProfileRoutes);
 router.use(vendorProductRoutes);
 router.use(vendorInventoryRoutes);
+router.use(uploadRoutes);
+router.use(vendorOrderRoutes);
 
 export default router;

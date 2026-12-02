@@ -1,5 +1,5 @@
 import { asyncHandler } from "../../middleware/utils/asyncHandler.js";
-import {productImageUploadValidationSchema} from "./uploads.validation.js";
+import {productImageUploadValidationSchema} from "./upload.validation.js";
 import {uploadProductImageService} from "./upload.service.js";
 
 export const uploadProductImageController = asyncHandler(
