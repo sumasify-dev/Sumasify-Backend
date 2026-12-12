@@ -13,10 +13,6 @@ import vendorInventoryRoutes from "../modules/vendors/vendor-inventory.routes.js
 import uploadRoutes from "../modules/uploads/upload.routes.js";
 import vendorOrderRoutes from "../modules/vendor-orders/vendor-order.routes.js";
 
-<<<<<<< HEAD
-import checkoutRoutes from "../modules/checkout/checkout.routes.js";
-=======
->>>>>>> feature/product-images
 import adminDashboardRoutes from "../modules/admin/admin.dashboard.routes.js";
 import adminVendorApplicationRoutes from "../modules/admin/admin.vendor-applications.routes.js";
 
