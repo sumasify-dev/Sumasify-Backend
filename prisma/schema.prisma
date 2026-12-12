@@ -279,8 +279,9 @@ model Vendor {
   user       User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   approvedBy User? @relation("VendorApprover", fields: [approvedById], references: [id])
 
-  products          Product[]
-  vendorOrderGroups VendorOrderGroup[]
+  products            Product[]
+  vendorOrderGroups   VendorOrderGroup[]
+  productImageUploads ProductImageUpload[]
 
   @@index([status, businessName])
   @@map("vendors")
@@ -361,6 +362,29 @@ model ProductImage {
 
   @@unique([productId, position])
   @@map("product_images")
+}
+
+// ============================================================
+// PRODUCT IMAGE UPLOAD
+// Temporarily stores verified image uploads before they are
+// associated with a product.
+// ============================================================
+
+model ProductImageUpload {
+  id          String   @id @default(uuid())
+  vendorId    String   @map("vendor_id")
+  storageKey  String   @unique @map("storage_key")
+  url         String
+  contentType String   @map("content_type")
+  width       Int
+  height      Int
+  bytes       Int
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId, createdAt])
+  @@map("product_image_uploads")
 }
 
 // ============================================================
@@ -543,7 +567,7 @@ model Payment {
   method          PaymentMethod @default(BANK_TRANSFER)
   status          PaymentStatus @default(AWAITING_SUBMISSION)
   amount          Decimal       @db.Decimal(12, 2)
-  bankReference   String?       @map("bank_reference")
+  bankReference   String?       @unique @map("bank_reference")
   proofStorageKey String?       @map("proof_storage_key")
   submittedAt     DateTime?     @map("submitted_at")
   verifiedAt      DateTime?     @map("verified_at")
