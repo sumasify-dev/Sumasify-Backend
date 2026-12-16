@@ -2,8 +2,10 @@ import {
   findOrdersByBuyerId,
   countOrdersByBuyerId,
   findOrderById,
+  findOrderPaymentAggregate,
+  updateOrderPaymentState,
+  activatePendingVendorOrderGroups,
 } from "./order.model.js";
-
 import { AppError } from "../../middleware/utils/AppError.js";
 
 function formatMoney(amount) {
@@ -67,6 +69,9 @@ export function createOrderService({
   findOrdersByBuyerId,
   countOrdersByBuyerId,
   findOrderById,
+  findOrderPaymentAggregate,
+  updateOrderPaymentState,
+  activatePendingVendorOrderGroups,
 }) {
   async function getBuyerOrders({
     buyerId,
@@ -116,7 +121,7 @@ export function createOrderService({
       );
     }
 
-    if (userRole !== "admin" && order.buyerId !== userId) {
+    if (userRole !== "ADMIN" && order.buyerId !== userId) {
       throw new AppError(
         "You are not authorized to access this order",
         403,
@@ -127,21 +132,108 @@ export function createOrderService({
     return formatOrder(order);
   }
 
+  // Recalculate the parent order after a payment decision.
+  async function applyPaymentDecisionToOrder({
+    orderId,
+    tx,
+  }) {
+    const order = await findOrderPaymentAggregate(orderId, tx);
+
+    if (!order) {
+      throw new AppError(
+        "Order not found",
+        404,
+        "ORDER_NOT_FOUND"
+      );
+    }
+
+    if (order.payments.length === 0) {
+      throw new AppError(
+        "The order has no payment records",
+        409,
+        "ORDER_PAYMENT_RECORDS_MISSING"
+      );
+    }
+
+    const allPaymentsVerified = order.payments.every(
+      (payment) => payment.status === "VERIFIED"
+    );
+
+    const anyPaymentRejected = order.payments.some(
+      (payment) => payment.status === "REJECTED"
+    );
+
+    // All payment records must be verified before fulfilment begins.
+    if (allPaymentsVerified) {
+      await updateOrderPaymentState(
+        orderId,
+        {
+          status: "PAID",
+          paymentStatus: "VERIFIED",
+        },
+        tx
+      );
+
+      await activatePendingVendorOrderGroups(orderId, tx);
+
+      return {
+        status: "PAID",
+        paymentStatus: "VERIFIED",
+      };
+    }
+
+    // A rejected payment makes the parent order payment-rejected.
+    if (anyPaymentRejected) {
+      await updateOrderPaymentState(
+        orderId,
+        {
+          status: "PAYMENT_REJECTED",
+          paymentStatus: "REJECTED",
+        },
+        tx
+      );
+
+      return {
+        status: "PAYMENT_REJECTED",
+        paymentStatus: "REJECTED",
+      };
+    }
+
+    // Payment is still awaiting a final decision.
+    await updateOrderPaymentState(
+      orderId,
+      {
+        status: "PAYMENT_REVIEW",
+        paymentStatus: "SUBMITTED",
+      },
+      tx
+    );
+
+    return {
+      status: "PAYMENT_REVIEW",
+      paymentStatus: "SUBMITTED",
+    };
+  }
+
   return {
     getBuyerOrders,
     getOrderById,
+    applyPaymentDecisionToOrder,
   };
 }
 
-// Production instance: uses the actual order model functions.
+// Production instance.
 const orderService = createOrderService({
   findOrdersByBuyerId,
   countOrdersByBuyerId,
   findOrderById,
+  findOrderPaymentAggregate,
+  updateOrderPaymentState,
+  activatePendingVendorOrderGroups,
 });
 
-// Preserve the existing named exports used by the controllers.
 export const {
   getBuyerOrders,
   getOrderById,
+  applyPaymentDecisionToOrder,
 } = orderService;
