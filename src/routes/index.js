@@ -12,11 +12,13 @@ import vendorProductRoutes from "../modules/vendors/vendor-product.routes.js";
 import vendorInventoryRoutes from "../modules/vendors/vendor-inventory.routes.js";
 import uploadRoutes from "../modules/uploads/upload.routes.js";
 import vendorOrderRoutes from "../modules/vendor-orders/vendor-order.routes.js";
-
-<<<<<<< HEAD
-import checkoutRoutes from "../modules/checkout/checkout.routes.js";
-=======
->>>>>>> feature/product-images
+import adminDashboardRoutes from "../modules/admin/admin.dashboard.routes.js";
+import adminVendorApplicationRoutes from "../modules/admin/admin.vendor-applications.routes.js"
+import adminProductRoutes from "../modules/admin/admin.products.routes.js";
+import adminUserRoutes from "../modules/admin-operations/admin.users.routes.js";
+import adminOrderRoutes from "../modules/admin-operations/admin.orders.routes.js";
+import adminPaymentRoutes from "../modules/admin-operations/admin.payments.routes.js";
+import adminVendorOrderSettlmentRoutes from "../modules/admin-operations/admin.vendor-orders.settlement.routes.js";
 
 const router = Router();
 
@@ -31,8 +33,15 @@ router.use(vendorApplicationRoutes);
 router.use(vendorProfileRoutes);
 router.use(vendorProductRoutes);
 router.use(vendorInventoryRoutes);
-router.use("/checkout", checkoutRoutes);
 router.use(uploadRoutes);
 router.use(vendorOrderRoutes);
+router.use(adminDashboardRoutes);
+router.use(adminVendorApplicationRoutes);
+router.use(adminProductRoutes);
+router.use(adminUserRoutes);
+router.use(adminOrderRoutes);
+router.use(adminPaymentRoutes);
+router.use(adminVendorOrderSettlmentRoutes);
+
 
 export default router;

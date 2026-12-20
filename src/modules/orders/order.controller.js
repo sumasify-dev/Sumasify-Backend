@@ -1,7 +1,5 @@
 import { asyncHandler } from "../../middleware/utils/asyncHandler.js";
-
-import {orderListQuerySchema,orderIdSchema} from "./order.validation.js";
-
+import {  orderListQuerySchema,orderIdSchema} from "./order.validation.js";
 import {getBuyerOrders,getOrderById} from "./order.service.js";
 
 export const listOrders = asyncHandler(async (req, res) => {
@@ -14,7 +12,7 @@ export const listOrders = asyncHandler(async (req, res) => {
     pageSize: filters.pagesize,
   });
 
-  res.status(200).json(result);
+  return res.status(200).json(result);
 });
 
 export const getOrder = asyncHandler(async (req, res) => {
@@ -26,7 +24,7 @@ export const getOrder = asyncHandler(async (req, res) => {
     userRole: req.user.role,
   });
 
-  res.status(200).json({
+  return res.status(200).json({
     data: order,
   });
 });

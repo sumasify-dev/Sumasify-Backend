@@ -43,6 +43,7 @@ enum VendorStatus {
 
 enum ProductStatus {
   DRAFT
+  PENDING
   ACTIVE
   INACTIVE
   ARCHIVED
