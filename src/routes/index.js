@@ -19,6 +19,7 @@ import adminUserRoutes from "../modules/admin-operations/admin.users.routes.js";
 import adminOrderRoutes from "../modules/admin-operations/admin.orders.routes.js";
 import adminPaymentRoutes from "../modules/admin-operations/admin.payments.routes.js";
 import adminVendorOrderSettlmentRoutes from "../modules/admin-operations/admin.vendor-orders.settlement.routes.js";
+import notificationRoutes from "../modules/notifications/notification.routes.js";
 
 const router = Router();
 
@@ -42,6 +43,6 @@ router.use(adminUserRoutes);
 router.use(adminOrderRoutes);
 router.use(adminPaymentRoutes);
 router.use(adminVendorOrderSettlmentRoutes);
-
+router.use(notificationRoutes);
 
 export default router;

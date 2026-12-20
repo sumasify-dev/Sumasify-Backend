@@ -7,6 +7,7 @@ import routes from "./src/routes/index.js";
 import { errorHandler } from "./src/middleware/utils/errorHandler.js";
 import { notFound } from "./src/middleware/utils/notFound.js";
 import { env } from "./src/config/env.js";
+import healthRoutes from "./src/health/health.routes.js";
 
 const app = express();
 
@@ -36,9 +37,7 @@ app.use(cookieParser());
 app.use(helmet());
 app.use(morgan(":method :url :status :response-time ms"));
 
-app.get("/health", (req, res) => {
-  res.json({ status: "ok" });
-});
+app.use("/health", healthRoutes);
 
 app.use("/api/v1", routes);
 app.use(notFound);
