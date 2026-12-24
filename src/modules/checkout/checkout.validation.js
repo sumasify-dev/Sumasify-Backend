@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const deliveryPreferenceSchema = z.object({
   method: z.enum(["DELIVERY", "PICKUP"]),
+  note: z.string().trim().max(500).optional(),
 });
 
 const deliveryPreferencesSchema = z

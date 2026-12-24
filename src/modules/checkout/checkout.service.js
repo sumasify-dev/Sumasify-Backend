@@ -139,16 +139,17 @@ function calculateCheckout(cart, deliveryPreferences) {
     }
 
     if (!groups.has(vendor.id)) {
-      groups.set(vendor.id, {
-        vendor,
-        deliveryMethod: preference.method,
-        items: [],
-        subtotalKobo: 0n,
-        deliveryKobo: 0n,
-        commissionKobo: 0n,
-        payoutKobo: 0n,
-      });
-    }
+    groups.set(vendor.id, {
+    vendor,
+    deliveryMethod: preference.method,
+    buyerNote: preference.note ?? null,
+    items: [],
+    subtotalKobo: 0n,
+    deliveryKobo: 0n,
+    commissionKobo: 0n,
+    payoutKobo: 0n,
+  });
+}
 
     const group = groups.get(vendor.id);
 
@@ -241,6 +242,7 @@ function formatPreview(calculation) {
       subtotalAmount: fromKobo(group.subtotalKobo),
       deliveryAmount: fromKobo(group.deliveryKobo),
       deliveryMethod: group.deliveryMethod,
+      buyerNote: group.buyerNote,
     })),
     warnings: [],
   };
@@ -413,6 +415,7 @@ export async function createCheckoutOrder(buyerId, input, idempotencyKey) {
             payoutAmount: fromKobo(group.payoutKobo),
             fulfilmentStatus: "PENDING_PAYMENT",
             deliveryMethod: group.deliveryMethod,
+            buyerNote: group.buyerNote,
             settlementStatus: "PENDING",
           },
         });

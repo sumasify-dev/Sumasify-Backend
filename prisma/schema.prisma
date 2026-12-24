@@ -492,6 +492,7 @@ model VendorOrderGroup {
   payoutAmount     Decimal           @map("payout_amount") @db.Decimal(12, 2)
   fulfilmentStatus VendorOrderStatus @default(PENDING_PAYMENT) @map("fulfilment_status")
   deliveryMethod   DeliveryMethod
+  buyerNote String? @map("buyer_note")
   vendorNotes      String?           @map("vendor_notes")
   settlementStatus SettlementStatus  @default(PENDING) @map("settlement_status")
   settledAt        DateTime?         @map("settled_at")

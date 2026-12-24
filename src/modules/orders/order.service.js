@@ -40,6 +40,7 @@ function formatVendorGroup(group) {
     payoutamount: formatMoney(group.payoutAmount),
     fulfilmentstatus: group.fulfilmentStatus.toLowerCase(),
     deliverymethod: group.deliveryMethod.toLowerCase(),
+    buyernote: group.buyerNote,    
     vendornotes: group.vendorNotes,
     settlementstatus: group.settlementStatus.toLowerCase(),
     items: group.orderItems.map(formatOrderItem),

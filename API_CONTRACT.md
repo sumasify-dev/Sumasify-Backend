@@ -972,6 +972,110 @@ Payments go to a platform-controlled account.
 
 ---
 
+# Buyer Addresses
+
+The address module allows authenticated buyers to manage their saved delivery addresses.
+
+Addresses belong to the authenticated buyer. The backend enforces ownership and default-address rules.
+
+### Endpoints
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/addresses` | Buyer | Create a delivery address |
+| GET | `/addresses` | Buyer | List the buyer's saved addresses |
+| GET | `/addresses/:addressid` | Buyer | Retrieve one address |
+| PATCH | `/addresses/:addressid` | Buyer | Update an address |
+| DELETE | `/addresses/:addressid` | Buyer | Delete an address |
+| PATCH | `/addresses/:addressid/default` | Buyer | Set an address as default |
+
+### Create Address
+
+`POST /addresses`
+
+Request:
+
+```json
+{
+  "label": "Hostel",
+  "recipientName": "Emma Test",
+  "phone": "+2348012345678",
+  "areaCode": "UNIZIK",
+  "addressLine": "Room 12, Female Hostel",
+  "instructions": "Call when you arrive."
+}
+```
+
+Fields:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `label` | String | No | Address label |
+| `recipientName` | String | Yes | Recipient's name |
+| `phone` | String | Yes | Recipient's phone number |
+| `areaCode` | String | No | Area or location code |
+| `addressLine` | String | Yes | Physical delivery address |
+| `instructions` | String | No | Additional delivery instructions |
+
+Success: `201 Created`
+
+### List Addresses
+
+`GET /addresses`
+
+Returns the authenticated buyer's saved addresses.
+
+Success: `200 OK`
+
+### Retrieve Address
+
+`GET /addresses/:addressid`
+
+Returns the specified address belonging to the authenticated buyer.
+
+Success: `200 OK`
+
+### Update Address
+
+`PATCH /addresses/:addressid`
+
+Accepts one or more address fields from the create-address request.
+
+At least one field must be provided.
+
+Success: `200 OK`
+
+### Set Default Address
+
+`PATCH /addresses/:addressid/default`
+
+Sets the specified address as the buyer's default address.
+
+Only one address can be the default for a buyer.
+
+Success: `200 OK`
+
+### Delete Address
+
+`DELETE /addresses/:addressid`
+
+Deletes the specified address belonging to the authenticated buyer.
+
+If the deleted address was the default address, the backend promotes the newest remaining address to default, where applicable.
+
+Success: `204 No Content`
+
+### Business Rules
+
+- Buyers can only access and modify their own addresses.
+- The first address created for a buyer becomes the default address.
+- A buyer can have only one default address.
+- Setting another address as default replaces the previous default.
+- Deleting a default address promotes the newest remaining address, where applicable.
+- Address ownership is determined from the authenticated user, not a client-supplied buyer ID.
+- Addresses are used during checkout through `addressId`.
+
+
 # 10. Buyer Orders
 
 | Method | Endpoint           | Access      | Description     |
@@ -1038,6 +1142,41 @@ Returns:
 
 * `403` authenticated but does not own the order
 * `404` order not found
+
+### Optional Buyer Order Note
+
+Each vendor's delivery preference supports an optional `note` field.
+
+The note must be provided inside `deliveryPreferences`, under the relevant vendor ID, alongside the delivery `method`.
+
+Request example:
+
+```json
+{
+  "addressId": "uuid",
+  "deliveryPreferences": {
+    "vendor-uuid": {
+      "method": "DELIVERY",
+      "note": "Please call me before delivering."
+    }
+  },
+  "paymentmethod": "BANK_TRANSFER"
+}
+```
+
+The `note` field:
+
+- Is optional.
+- Accepts a maximum of 500 characters.
+- Is associated with the corresponding vendor order group.
+- Is stored in the database as `VendorOrderGroup.buyerNote`.
+- Is returned in order responses as `buyernote`.
+
+The buyer note is distinct from `vendorNotes`, which is reserved for vendor-internal notes.
+
+If omitted, `buyerNote` is stored as `null`.
+
+The backend remains responsible for validating and persisting the note. The frontend must not submit `buyerNote` directly as a database field.
 
 ---
 
@@ -1475,6 +1614,15 @@ A vendor cannot:
 
 Fulfilment starts only after SUMASIFY verifies payment.
 
+### Response
+
+```json
+{
+  "deliverymethod": "delivery",
+  "buyernote": "Please call me before delivering.",
+  "vendornotes": null
+}
+```
 ---
 
 # 18. Admin Dashboard
