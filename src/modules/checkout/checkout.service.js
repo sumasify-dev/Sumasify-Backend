@@ -270,12 +270,20 @@ async function existingCheckoutForBuyer(buyerId, key) {
 }
 
 export async function previewCheckout(buyerId, input) {
+  const calculationPromise = findBuyerCart(buyerId);
+
+  const requiresAddress = Object.values(
+    input.deliveryPreferences,
+  ).some((preference) => preference.method === "DELIVERY");
+
   const [address, cart] = await Promise.all([
-    findBuyerAddress(buyerId, input.addressId),
-    findBuyerCart(buyerId),
+    requiresAddress
+      ? findBuyerAddress(buyerId, input.addressId)
+      : Promise.resolve(null),
+    calculationPromise,
   ]);
 
-  if (!address) {
+  if (requiresAddress && !address) {
     throw new AppError(
       "The selected address was not found.",
       400,
@@ -331,20 +339,26 @@ export async function createCheckoutOrder(buyerId, input, idempotencyKey) {
         };
       }
 
-      const address = await tx.address.findFirst({
-        where: {
-          id: input.addressId,
-          userId: buyerId,
-        },
-      });
+      const requiresAddress = Object.values(
+  input.deliveryPreferences,
+).some((preference) => preference.method === "DELIVERY");
 
-      if (!address) {
-        throw new AppError(
-          "The selected address was not found.",
-          400,
-          "INVALID_ADDRESS",
-        );
-      }
+const address = requiresAddress
+  ? await tx.address.findFirst({
+      where: {
+        id: input.addressId,
+        userId: buyerId,
+      },
+    })
+  : null;
+
+if (requiresAddress && !address) {
+  throw new AppError(
+    "The selected address was not found.",
+    400,
+    "INVALID_ADDRESS",
+  );
+}
 
       const cart = await findBuyerCart(buyerId, tx);
       const calculation = calculateCheckout(cart, input.deliveryPreferences);
@@ -391,13 +405,15 @@ export async function createCheckoutOrder(buyerId, input, idempotencyKey) {
           paymentStatus: "AWAITING_SUBMISSION",
           status: "AWAITING_PAYMENT",
           placedAt: now,
-          deliveryAddressSnapshot: {
-            recipientName: address.recipientName,
-            phone: address.phone,
-            areaCode: address.areaCode,
-            addressLine: address.addressLine,
-            instructions: address.instructions,
-          },
+          deliveryAddressSnapshot: address
+  ? {
+      recipientName: address.recipientName,
+      phone: address.phone,
+      areaCode: address.areaCode,
+      addressLine: address.addressLine,
+      instructions: address.instructions,
+    }
+  : null,
         },
       });
 

@@ -12,10 +12,24 @@ const deliveryPreferencesSchema = z
     "At least one vendor delivery preference is required.",
   );
 
-export const checkoutPreviewSchema = z.object({
-  addressId: z.uuid("A valid address ID is required."),
-  deliveryPreferences: deliveryPreferencesSchema,
-});
+export const checkoutPreviewSchema = z
+  .object({
+    addressId: z.uuid().optional(),
+    deliveryPreferences: deliveryPreferencesSchema,
+  })
+  .superRefine((data, ctx) => {
+    const requiresAddress = Object.values(
+      data.deliveryPreferences,
+    ).some((preference) => preference.method === "DELIVERY");
+
+    if (requiresAddress && !data.addressId) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["addressId"],
+        message: "A delivery address is required for delivery orders.",
+      });
+    }
+  });
 
 export const createCheckoutOrderSchema = checkoutPreviewSchema.extend({
   paymentMethod: z.literal("BANK_TRANSFER"),

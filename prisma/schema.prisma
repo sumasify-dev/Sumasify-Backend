@@ -460,7 +460,7 @@ model Order {
   totalAmount             Decimal       @map("total_amount") @db.Decimal(12, 2)
   paymentStatus           PaymentStatus @default(AWAITING_SUBMISSION) @map("payment_status")
   status                  OrderStatus   @default(AWAITING_PAYMENT)
-  deliveryAddressSnapshot Json          @map("delivery_address_snapshot")
+  deliveryAddressSnapshot Json?         @map("delivery_address_snapshot")
   placedAt                DateTime?     @map("placed_at")
   cancelledAt             DateTime?     @map("cancelled_at")
   createdAt               DateTime      @default(now()) @map("created_at")
